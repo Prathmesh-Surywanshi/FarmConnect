@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmConnect | Worker Dashboard</title>
+    <meta name="description" content="FarmConnect Worker Dashboard — Manage your profile, see bookings and find agricultural work near you.">
+    <meta name="theme-color" content="#1a3c2e">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👷</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="worker.css">
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-brand">Farm<em>Connect</em></div>
+    <div class="nav-right">
+        <div class="helpline">Helpline: <span>9876543210</span></div>
+        <button class="dash-btn danger nav-logout" onclick="logout()">Logout</button>
+    </div>
+</nav>
+<!-- HERO SECTION -->
+<div class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <div class="hero-avatar-wrap">
+            <div class="hero-avatar" id="heroAvatar">
+                <span id="heroInitial">W</span>
+                <img id="heroPhoto" alt="Profile Photo">
+            </div>
+            <button class="photo-btn" onclick="document.getElementById('photoInput').click()">Change Photo</button>
+            <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+        <div class="hero-text">
+            <div class="hero-badge">WORKER</div>
+            <h1 id="heroName">Loading...</h1>
+            <p id="heroUID" class="hero-uid"></p>
+            <div class="availability-toggle" id="availToggleWrap">
+                <span class="avail-dot" id="availDot"></span>
+                <span class="avail-label" id="availLabel">Loading...</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="availToggle" onchange="toggleAvailability()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- STATS BAR -->
+<div class="stats-bar">
+    <div class="sbar-item"><span id="statJobs">0</span><p>Jobs Done</p></div>
+    <div class="sbar-divider"></div>
+    <div class="sbar-item"><span id="statRating">-- </span><p>Avg Rating</p></div>
+    <div class="sbar-divider"></div>
+    <div class="sbar-item"><span id="statStatus">Active</span><p>Status</p></div>
+    <div class="sbar-divider"></div>
+    <div class="sbar-item"><span id="statCurrentBooking">None</span><p>Current Booking</p></div>
+</div>
+<!-- DASH TABS -->
+<div class="dash-tabs-bar">
+    <button class="dtab active" data-tab="profile" onclick="switchTab('profile')">My Profile</button>
+    <button class="dtab" data-tab="history" onclick="switchTab('history')">Work History</button>
+    <button class="dtab" data-tab="ratings" onclick="switchTab('ratings')">My Ratings</button>
+    <button class="dtab" data-tab="requests" onclick="switchTab('requests')">📩 Requests</button>
+    <button class="dtab" data-tab="tips" onclick="switchTab('tips')">Tips</button>
+</div>
+<!-- MAIN CONTENT -->
+<div class="dash-wrap">
+    <!-- TAB: PROFILE -->
+    <div class="tab-panel active" id="tab-profile">
+        <div class="dash-card profile-card">
+            <div class="card-label">My Information</div>
+            <div class="info-list">
+                <div class="info-row"><div class="info-icon">📞</div><div><span>Mobile</span><strong id="infoMobile">—</strong></div></div>
+                <div class="info-row"><div class="info-icon">✉️</div><div><span>Email</span><strong id="infoEmail">—</strong></div></div>
+                <div class="info-row"><div class="info-icon">📍</div><div><span>Location</span><strong id="infoLocation">—</strong></div></div>
+                <div class="info-row"><div class="info-icon">🎂</div><div><span>Age</span><strong id="infoAge">—</strong></div></div>
+                <div class="info-row"><div class="info-icon">👤</div><div><span>Gender</span><strong id="infoGender">—</strong></div></div>
+                <div class="info-row"><div class="info-icon">🛠️</div><div><span>Skills</span><strong id="infoSkills">—</strong></div></div>
+            </div>
+            <div class="card-actions">
+                <button class="dash-btn" onclick="openEditModal()">Edit Profile</button>
+            </div>
+        </div>
+        <div class="dash-card">
+            <div class="card-label">My Skills</div>
+            <div class="skill-tags" id="skillTagsDisplay"><span class="skill-empty">No skills added yet.</span></div>
+            <div class="card-actions" style="margin-top:16px;">
+                <button class="dash-btn secondary" onclick="showSkillSuggestionModal()" style="font-size:13px;padding:8px 16px;">
+                    🤖 Skill Suggestions
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- TAB: WORK HISTORY -->
+    <div class="tab-panel" id="tab-history">
+        <div class="dash-card full-card">
+            <div class="card-label">Work History</div>
+            <div id="historyList" class="history-list"><div class="history-empty">No work history yet.</div></div>
+        </div>
+    </div>
+    <!-- TAB: RATINGS -->
+    <div class="tab-panel" id="tab-ratings">
+        <div class="dash-card full-card">
+            <div class="card-label">Ratings Received</div>
+            <div class="rating-summary">
+                <div class="big-rating" id="bigRating">—</div>
+                <div class="big-stars" id="bigStars"></div>
+                <div class="rating-count" id="ratingCount">No ratings yet</div>
+            </div>
+            <div id="ratingsList" class="ratings-list"><div class="history-empty">No ratings yet.</div></div>
+        </div>
+    </div>
+    <!-- TAB: BOOKING REQUESTS -->
+    <div class="tab-panel" id="tab-requests">
+        <div class="dash-card full-card">
+            <div class="card-label">📩 Incoming Booking Requests</div>
+            <p style="font-size:13px;color:#888;margin-bottom:16px;">Farmers who want to book you appear here. Accept or decline each request.</p>
+            <div id="requestsList">
+                <div class="history-empty">📭 No pending booking requests.</div>
+            </div>
+        </div>
+    </div>
+    <!-- TAB: TIPS -->
+    <div class="tab-panel" id="tab-tips">
+        <div class="dash-card tips-card full-card">
+            <div class="card-label">Tips to Get More Work</div>
+            <div class="tip-list">
+                <div class="tip">Set your status to Available when ready for work</div>
+                <div class="tip">Complete jobs on time to improve your rating</div>
+                <div class="tip">Stay reachable for farmer calls</div>
+                <div class="tip">Add multiple skills to appear in more searches</div>
+                <div class="tip">Keep your location updated for local matches</div>
+                <div class="tip">A higher rating means more booking requests</div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- EDIT PROFILE MODAL -->
+<div class="edit-backdrop" id="editModal" style="display:none;">
+    <div class="edit-box">
+        <h3>Edit Profile</h3>
+        <div class="edit-field"><label>👤 Full Name</label><input type="text" id="editName" placeholder="Full Name"></div>
+        <div class="edit-field"><label>📞 Phone Number</label><input type="tel" id="editPhone" placeholder="10-digit phone number" maxlength="10"></div>
+        <div class="edit-field"><label>🏳️ State</label><select id="editState" onchange="loadEditCities()"><option value="">Select State</option></select></div>
+        <div class="edit-field"><label>🏙️ City/District</label><select id="editCity" onchange="loadEditVillages()" disabled><option value="">Select City/District</option></select></div>
+        <div class="edit-field"><label>🏘️ Village/Town</label><select id="editVillage" disabled><option value="">Select Village/Town</option></select></div>
+        <div class="edit-field"><label>🎂 Age</label><input type="number" id="editAge" min="18" max="100" placeholder="Age"></div>
+        <div class="edit-field"><label>👥 Gender</label><select id="editGender"><option value="">Select Gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+        <div class="edit-field"><label>🛠️ Skills (comma separated)</label><input type="text" id="editSkills" placeholder="e.g. Harvesting, Plowing, Irrigation"></div>
+        <div class="edit-actions">
+            <button class="dash-btn" onclick="saveEdit()">Save Changes</button>
+            <button class="dash-btn secondary" onclick="document.getElementById('editModal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- SKILL SUGGESTION MODAL -->
+<div class="edit-backdrop" id="skillSuggestionModal" style="display:none;">
+    <div class="skill-suggestion-box">
+        <div class="skill-sug-header">
+            <h3>🤖 Skill Suggestions</h3>
+            <button class="skill-close-btn" onclick="closeSkillSuggestionModal()">✕</button>
+        </div>
+        <p class="skill-sug-desc">We noticed you haven't added any skills yet. Add your key skills to help farmers find you! Select any skills below or type your own.</p>
+        <div class="skill-sug-label">Suggested Skills:</div>
+        <div class="skill-suggestions" id="skillSuggestions">
+            <!-- Skills will be populated by JavaScript -->
+        </div>
+        <div class="selected-skills-section">
+            <div class="skill-sug-label">Selected Skills:</div>
+            <div class="selected-skills-container" id="selectedSkillsContainer">
+                <span class="no-skills-msg">Click skills above to add them</span>
+            </div>
+        </div>
+        <div class="custom-skill-section">
+            <input type="text" id="customSkillInput" placeholder="Or type a custom skill and press Enter" />
+        </div>
+        <div class="skill-sug-actions">
+            <button class="dash-btn" onclick="saveSelectedSkills()">💾 Save Skills</button>
+            <button class="dash-btn secondary" onclick="closeSkillSuggestionModal()">Skip for now</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="./worker.js"></script>
+<script>
+window.showToast = function(msg, type='info') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => t.className = 'toast', 3500);
+};
+window.switchTab = function(tab) {
+    document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector('.dtab[data-tab="' + tab + '"]').classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'requests' && window.loadBookingRequestsExport) window.loadBookingRequestsExport();
+};
+
+window.closeSkillSuggestionModal = function() {
+    document.getElementById('skillSuggestionModal').style.display = 'none';
+};
+
+window.saveSelectedSkills = function() {
+    if (window.saveSelectedSkillsFromModal) {
+        window.saveSelectedSkillsFromModal();
+    }
+};
+</script>
+</body>
+</html>

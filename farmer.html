@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmConnect | Farmer Dashboard</title>
+    <meta name="description" content="FarmConnect Farmer Dashboard — Find and hire skilled agricultural workers near you.">
+    <meta name="theme-color" content="#1a3c2e">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧑&#x200D;🌾</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="farmer.css">
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="navbar">
+    <div class="nav-brand">Farm<em>Connect</em></div>
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-box" placeholder="Search by name, location, skill, UID...">
+    </div>
+    <div class="nav-right">
+        <button class="adv-filter-btn" id="advFilterBtn" title="Advanced Filters">⚙ Filters</button>
+        <div class="notif-btn" title="Notifications" onclick="toggleNotifPanel()">🔔</div>
+        <!-- NOTIFICATION PANEL DROPDOWN -->
+        <div class="notif-panel" id="notifPanel" style="display:none;">
+            <div class="notif-panel-header">
+                <span>🔔 Notifications</span>
+            </div>
+            <div class="notif-panel-list"></div>
+        </div>
+        <div class="profile-chip" id="profileChip">
+            <div class="chip-avatar" id="chipAvatar">F</div>
+            <div class="chip-info">
+                <span id="chipName">Farmer</span>
+                <small>Farmer</small>
+            </div>
+            <span class="chip-dropdown-icon" id="chipDropdownIcon" title="Options">⋮</span>
+            <div class="chip-dropdown" id="chipDropdown">
+                <a onclick="goHistory()">📋 Booking History</a>
+                <a onclick="logout()" class="danger">🚪 Logout</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ADVANCED FILTER BAR -->
+<div class="adv-filter-bar" id="advFilterBar" style="display:none;">
+    <div class="afb-inner">
+        <div class="afb-field">
+            <label>📍 Location</label>
+            <input type="text" id="filterLocation" placeholder="e.g. Pune">
+        </div>
+        <div class="afb-field">
+            <label>⭐ Min Rating</label>
+            <select id="filterRating">
+                <option value="">Any</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+                <option value="4.5">4.5+</option>
+            </select>
+        </div>
+        <div class="afb-field">
+            <label>🔧 Skill</label>
+            <input type="text" id="filterSkill" placeholder="e.g. Harvesting">
+        </div>
+        <button class="afb-btn apply" id="applyFilterBtn">Apply</button>
+        <button class="afb-btn clear" id="clearFilterBtn">Clear</button>
+    </div>
+</div>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1>Find Workers</h1>
+        <p id="headerSub">Browse available workers in your area</p>
+    </div>
+    <div class="filter-tags" id="filterTags" role="tablist" aria-label="Worker filter categories">
+        <span class="ftag active" data-menu="Available" role="tab" aria-selected="true" tabindex="0">✅ Available</span>
+        <span class="ftag" data-menu="Favourite" role="tab" aria-selected="false" tabindex="0">❤ Favourites</span>
+        <span class="ftag" data-menu="Selected" role="tab" aria-selected="false" tabindex="0">✔ Selected</span>
+        <span class="ftag" data-menu="Booked" role="tab" aria-selected="false" tabindex="0">📋 Booked</span>
+        <span class="ftag" data-menu="History" role="tab" aria-selected="false" tabindex="0">🕐 History</span>
+    </div>
+
+    <!-- LOCATION FILTERS -->
+    <div class="location-filters">
+        <select id="filterState" onchange="filterLocationCities()">
+            <option value="">All States</option>
+        </select>
+        <select id="filterCity" onchange="filterLocationVillages()" disabled>
+            <option value="">All Cities</option>
+        </select>
+        <select id="filterVillage" onchange="applyLocationFilter()" disabled>
+            <option value="">All Villages</option>
+        </select>
+    </div>
+</div>
+
+<!-- NOTIFICATION BANNER -->
+<div class="notif-banner" id="notifBanner"></div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+    <div id="workerList" class="worker-grid">
+        <div class="loading-state">
+            <div class="loader"></div>
+            <p>Loading workers...</p>
+        </div>
+    </div>
+</div>
+
+<!-- WORKER DETAIL MODAL -->
+<div class="modal-bd" id="workerModal" style="display:none;">
+    <div class="wmodal-box" id="wmodalContent"></div>
+</div>
+
+<!-- RATING MODAL -->
+<div class="modal-bd" id="ratingModal" style="display:none;">
+    <div class="wmodal-box" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:12px;">⭐</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px;" id="ratingWorkerName">Rate Worker</h3>
+        <p style="font-size:13px;color:#888;margin-bottom:20px;" id="ratingWorkerUID"></p>
+        <div id="ratingStar" style="display:flex;gap:10px;justify-content:center;margin-bottom:20px;font-size:36px;cursor:pointer;"></div>
+        <p style="font-size:13px;color:#aaa;margin-bottom:20px;">Click a star to rate</p>
+        <div style="display:flex;gap:10px;">
+            <button id="submitRatingBtn" style="flex:1;padding:13px;background:linear-gradient(135deg,#1a3c2e,#2d6a4f);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity 0.2s;" onmouseover="if(!this.disabled)this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Submit Rating</button>
+            <button id="cancelRatingBtn" style="flex:1;padding:13px;background:#f4f6f4;color:#444;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity 0.2s;">Cancel</button>
+        </div>
+    </div>
+</div>
+<style>
+#submitRatingBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+</style>
+
+<!-- BOOKING MODAL -->
+<div class="modal-bd" id="bookingModal" style="display:none;">
+    <div class="wmodal-box" style="width:450px;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:24px;color:#1a3c2e;">📅 Schedule Work</h3>
+        
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-size:13px;font-weight:600;color:#666;margin-bottom:8px;">👤 Worker Name</label>
+            <div style="padding:12px;background:#f4f6f4;border-radius:10px;font-weight:600;color:#1a3c2e;" id="bookingWorkerName">—</div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-size:13px;font-weight:600;color:#666;margin-bottom:8px;">🔧 Type of Work</label>
+            <select id="bookingWorkType" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;cursor:pointer;transition:all 0.25s ease;">
+                <option value="">Select work type...</option>
+                <option value="Field Plowing">🚜 Field Plowing</option>
+                <option value="Sowing">🌱 Sowing</option>
+                <option value="Weeding">🕳️ Weeding</option>
+                <option value="Harvesting">🌾 Harvesting</option>
+                <option value="Fruit Picking">🍎 Fruit Picking</option>
+                <option value="Pesticide Spraying">💨 Pesticide Spraying</option>
+                <option value="Wheat Threshing">⚙️ Wheat Threshing</option>
+                <option value="Vegetable Farming">🥬 Vegetable Farming</option>
+                <option value="Irrigation">💧 Irrigation</option>
+                <option value="General Labor">💪 General Labor</option>
+                <option value="Machine Operation">🤖 Machine Operation</option>
+                <option value="Fertilizer Application">🧪 Fertilizer Application</option>
+            </select>
+        </div>
+
+        <div style="display:flex;gap:15px;margin-bottom:20px;">
+            <div style="flex:1;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#666;margin-bottom:8px;">📅 Start Date</label>
+                <input type="date" id="bookingStartDate" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:all 0.25s ease;cursor:pointer;">
+            </div>
+            <div style="flex:1;">
+                <label style="display:block;font-size:13px;font-weight:600;color:#666;margin-bottom:8px;">📅 End Date</label>
+                <input type="date" id="bookingEndDate" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:all 0.25s ease;cursor:pointer;">
+            </div>
+        </div>
+
+        <div style="margin-bottom:24px;padding:14px;background:#f0faf4;border-radius:10px;border:1px solid #b7e4c7;">
+            <p style="font-size:13px;color:#666;margin:0 0 6px 0;"><strong>⏱️ Duration:</strong></p>
+            <p style="font-size:16px;color:#2d6a4f;margin:0;font-weight:700;" id="bookingDuration">Select dates</p>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button id="submitBookingBtn" style="flex:1;padding:13px;background:linear-gradient(135deg,#2d6a4f,#52b788);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.25s ease;">📋 Send Booking Request</button>
+            <button id="cancelBookingBtn" style="flex:1;padding:13px;background:#f4f6f4;color:#444;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.25s ease;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- FARMER PROFILE MODAL -->
+<div class="modal-bd" id="farmerProfileModal" style="display:none;">
+    <div class="farmer-profile-modal">
+        <!-- Header with gradient background -->
+        <div class="fpm-header">
+            <button class="fpm-close" onclick="closeFarmerProfile()">✕</button>
+            <div class="fpm-header-bg"></div>
+            <div class="fpm-avatar-wrap">
+                <div class="fpm-avatar" id="profileAvatar">F</div>
+                <div class="fpm-photo-overlay" onclick="openFarmerPhotoUpload()">
+                    <span>📷</span>
+                    <small>Change Photo</small>
+                </div>
+                <img id="farmerProfilePhoto" class="fpm-photo" alt="Profile" style="display:none;">
+                <input type="file" id="farmerPhotoInput" accept="image/*" hidden>
+            </div>
+            <div class="fpm-header-info">
+                <h2 id="profileName">Farmer</h2>
+                <p id="profileUID">UID: FC000000</p>
+                <span class="fpm-role-badge">🧑‍🌾 FARMER</span>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="fpm-stats">
+            <div class="fpm-stat-item">
+                <div class="fpm-stat-icon">📋</div>
+                <div class="fpm-stat-num" id="profileTotalBookings">0</div>
+                <div class="fpm-stat-label">Total Bookings</div>
+            </div>
+            <div class="fpm-stat-item">
+                <div class="fpm-stat-icon">✅</div>
+                <div class="fpm-stat-num" id="profileActiveBookings">0</div>
+                <div class="fpm-stat-label">Active</div>
+            </div>
+            <div class="fpm-stat-item">
+                <div class="fpm-stat-icon">❤️</div>
+                <div class="fpm-stat-num" id="profileFavorites">0</div>
+                <div class="fpm-stat-label">Favorites</div>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="fpm-content">
+            <div class="fpm-section-title">Personal Information</div>
+            <div class="fpm-info-grid">
+                <div class="fpm-info-card">
+                    <div class="fpm-info-icon">✉️</div>
+                    <div class="fpm-info-text">
+                        <span>Email Address</span>
+                        <strong id="profileEmail">—</strong>
+                    </div>
+                </div>
+                <div class="fpm-info-card">
+                    <div class="fpm-info-icon">📞</div>
+                    <div class="fpm-info-text">
+                        <span>Phone Number</span>
+                        <strong id="profilePhone">—</strong>
+                    </div>
+                </div>
+                <div class="fpm-info-card">
+                    <div class="fpm-info-icon">📍</div>
+                    <div class="fpm-info-text">
+                        <span>Location</span>
+                        <strong id="profileLocation">—</strong>
+                    </div>
+                </div>
+                <div class="fpm-info-card">
+                    <div class="fpm-info-icon">🎂</div>
+                    <div class="fpm-info-text">
+                        <span>Age</span>
+                        <strong id="profileAge">—</strong>
+                    </div>
+                </div>
+                <div class="fpm-info-card">
+                    <div class="fpm-info-icon">👤</div>
+                    <div class="fpm-info-text">
+                        <span>Gender</span>
+                        <strong id="profileGender">—</strong>
+                    </div>
+                </div>
+                <div class="fpm-info-card">
+                    <div class="fpm-info-icon">📅</div>
+                    <div class="fpm-info-text">
+                        <span>Member Since</span>
+                        <strong id="profileCreatedAt">—</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="fpm-footer">
+            <button class="fpm-btn-primary" onclick="openEditFarmerProfile()">
+                <span>✏️</span> Edit Profile
+            </button>
+            <button class="fpm-btn-logout" onclick="closeFarmerProfileAndLogout()">
+                <span>🚪</span> Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT FARMER PROFILE MODAL -->
+<div class="modal-bd" id="editFarmerProfileModal" style="display:none;">
+    <div class="farmer-edit-modal">
+        <div class="fem-header">
+            <h2>✏️ Edit Your Profile</h2>
+            <button class="fem-close" onclick="closeEditFarmerProfile()">✕</button>
+        </div>
+        <div class="fem-content">
+            <div class="fem-field">
+                <label>👤 Full Name</label>
+                <input type="text" id="editFarmerName" placeholder="Enter your full name">
+            </div>
+            <div class="fem-field">
+                <label>📞 Phone Number</label>
+                <input type="tel" id="editFarmerPhone" maxlength="10" placeholder="10-digit mobile number">
+            </div>
+            <div class="fem-field">
+                <label>🏳️ State</label>
+                <select id="editFarmerState" onchange="loadEditCities()">
+                    <option value="">Select State</option>
+                </select>
+            </div>
+            <div class="fem-field">
+                <label>🏙️ City/District</label>
+                <select id="editFarmerCity" onchange="loadEditVillages()" disabled>
+                    <option value="">Select City/District</option>
+                </select>
+            </div>
+            <div class="fem-field">
+                <label>🏘️ Village/Town</label>
+                <select id="editFarmerVillage" disabled>
+                    <option value="">Select Village/Town</option>
+                </select>
+            </div>
+            <div class="fem-field">
+                <label>🎂 Age</label>
+                <input type="number" id="editFarmerAge" min="18" max="100" placeholder="Your age">
+            </div>
+        </div>
+        <div class="fem-footer">
+            <button class="fem-btn-save" onclick="saveFarmerProfile()">
+                <span>💾</span> Save Changes
+            </button>
+            <button class="fem-btn-cancel" onclick="closeEditFarmerProfile()">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="./farmer.js"></script>
+<script>
+// Dropdown icon click - toggle dropdown menu
+document.getElementById("chipDropdownIcon")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const dd = document.getElementById("chipDropdown");
+    dd.classList.toggle("open");
+});
+
+// Profile chip click - open profile modal
+document.getElementById("profileChip").addEventListener("click", (e) => {
+    // If clicking the dropdown icon or dropdown menu, don't open profile
+    if (e.target.closest("#chipDropdownIcon") || e.target.closest("#chipDropdown")) {
+        return;
+    }
+    // Close dropdown if open
+    document.getElementById("chipDropdown").classList.remove("open");
+    // Open the profile modal
+    e.stopPropagation();
+    if (window.openFarmerProfile) {
+        window.openFarmerProfile();
+    }
+});
+
+// Close dropdown when clicking outside
+document.addEventListener("click", (e) => {
+    if (!document.getElementById("profileChip")?.contains(e.target)) {
+        document.getElementById("chipDropdown")?.classList.remove("open");
+    }
+});
+
+// Close modals on outside click
+document.getElementById("farmerProfileModal")?.addEventListener("click", (e) => {
+    if (e.target === document.getElementById("farmerProfileModal")) {
+        document.getElementById("farmerProfileModal").style.display = "none";
+    }
+});
+document.getElementById("editFarmerProfileModal")?.addEventListener("click", (e) => {
+    if (e.target === document.getElementById("editFarmerProfileModal")) {
+        document.getElementById("editFarmerProfileModal").style.display = "none";
+    }
+});
+
+window.showToast = function(msg, type="info") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast show " + type;
+    setTimeout(() => t.className = "toast", 3500);
+};
+window.logout = function() {
+    localStorage.removeItem("userData");
+    window.location.href = "index.html";
+};
+window.goHistory = function() {
+    document.getElementById("chipDropdown").classList.remove("open");
+    document.querySelectorAll(".ftag").forEach(t => t.classList.remove("active"));
+    document.querySelector(".ftag[data-menu='History']").classList.add("active");
+    document.querySelector(".ftag[data-menu='History']").click();
+};
+window.closeFarmerProfile = function() {
+    document.getElementById("farmerProfileModal").style.display = "none";
+};
+window.openEditFarmerProfile = function() {
+    document.getElementById("farmerProfileModal").style.display = "none";
+    if (window.openEditFarmerProfileModal) {
+        window.openEditFarmerProfileModal();
+    }
+};
+window.closeEditFarmerProfile = function() {
+    document.getElementById("editFarmerProfileModal").style.display = "none";
+};
+        document.getElementById("filterTags").addEventListener("click", (e) => {
+            const tag = e.target.closest(".ftag");
+            if (!tag) return;
+            document.querySelectorAll(".ftag").forEach(t => {
+                t.classList.remove("active");
+                t.setAttribute("aria-selected", "false");
+            });
+            tag.classList.add("active");
+            tag.setAttribute("aria-selected", "true");
+        });
+        // Keyboard accessibility for filter tabs
+        document.getElementById("filterTags").addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.target.click();
+            }
+        });
+</script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmConnect | Grow Together</title>
+    <meta name="description" content="FarmConnect connects farmers with skilled agricultural workers across India. Find trusted workers or find work near you.">
+    <meta name="theme-color" content="#1a3c2e">
+    <meta property="og:title" content="FarmConnect — Grow Together">
+    <meta property="og:description" content="Where every harvest begins with the right hands. Connect farmers and workers across India.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== BACKGROUND ========== -->
+<div class="bg-scene">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grain"></div>
+</div>
+
+<!-- ========== SPLIT LAYOUT ========== -->
+<div class="split-layout">
+
+    <!-- LEFT: Brand Panel -->
+    <div class="brand-panel">
+        <div class="brand-content">
+            <div class="brand-badge">EST. 2026 &middot; INDIA</div>
+            <h1 class="brand-name">Farm<br><em>Connect</em></h1>
+            <p class="brand-tagline">Where every harvest begins<br>with the right hands.</p>
+            
+            <!-- Visual Hero Elements -->
+            <div class="brand-hero-section">
+                <div class="hero-icon farmer-icon">🧑‍🌾</div>
+                <div class="hero-icon worker-icon">👷</div>
+            </div>
+            
+            <div class="brand-features">
+                <div class="feature-item">
+                    <span class="fi-icon">🌾</span>
+                    <div><strong>Smart Matching</strong><p>Find skilled workers instantly</p></div>
+                </div>
+                <div class="feature-item">
+                    <span class="fi-icon">📍</span>
+                    <div><strong>Local Network</strong><p>Connect with your community</p></div>
+                </div>
+                <div class="feature-item">
+                    <span class="fi-icon">⭐</span>
+                    <div><strong>Trusted Reviews</strong><p>Rated &amp; verified workers</p></div>
+                </div>
+            </div>
+            <div class="brand-stats">
+                <div class="stat"><span>🌱</span><p>Growing Platform</p></div>
+                <div class="stat-div"></div>
+                <div class="stat"><span>🇮🇳</span><p>Made in India</p></div>
+                <div class="stat-div"></div>
+                <div class="stat"><span>2026</span><p>Launched</p></div>
+            </div>
+        </div>
+        <div class="brand-deco">🌾 🌿 🌾 🌿 🌾</div>
+    </div>
+
+    <!-- RIGHT: Auth Panel -->
+    <div class="auth-panel">
+
+        <!-- TABS -->
+        <div class="auth-tabs" id="authTabs">
+            <button class="auth-tab active" id="tabLogin" onclick="showLogin()">Sign In</button>
+            <button class="auth-tab" id="tabRegister" onclick="showRegister()">Register</button>
+            <div class="tab-slider" id="tabSlider"></div>
+        </div>
+
+        <!-- ===== LOGIN CARD ===== -->
+        <div class="auth-card" id="loginCard">
+            <div class="card-eyebrow">WELCOME BACK</div>
+            <h2 class="card-title">Sign into your account</h2>
+            <p class="card-sub">Enter your email and password to continue</p>
+
+            <div class="input-wrap">
+                <span class="input-pre">✉</span>
+                <input type="email" id="loginEmail" placeholder="Enter your email address" autocomplete="email">
+            </div>
+            <div class="input-wrap" id="loginPassWrap">
+                <span class="input-pre">🔒</span>
+                <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+                <span class="input-eye" id="loginEye" onclick="togglePass('loginPassword','loginEye')">👁</span>
+            </div>
+
+            <div style="text-align:right;margin-bottom:18px;">
+                <a class="forgot-link" onclick="showForgotPassword()">Forgot Password?</a>
+            </div>
+
+            <button class="cta-btn" id="loginBtn" onclick="loginUser()">
+                <span class="btn-text">Sign In</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <p class="hint-txt">New here? <a onclick="showRegister()">Create account</a></p>
+        </div>
+
+        <!-- ===== REGISTER CARD ===== -->
+        <div class="auth-card" id="registerCard" style="display:none;">
+            <div class="card-eyebrow">GET STARTED</div>
+            <h2 class="card-title">Create your account</h2>
+            <p class="card-sub">Join thousands of farmers &amp; workers</p>
+
+            <div class="input-wrap">
+                <span class="input-pre">👤</span>
+                <input type="text" id="regName" placeholder="Full Name" autocomplete="name">
+            </div>
+            <div class="input-wrap">
+                <span class="input-pre">✉</span>
+                <input type="email" id="regEmail" placeholder="Email Address" autocomplete="email">
+            </div>
+            <div class="input-wrap">
+                <span class="input-pre">🔒</span>
+                <input type="password" id="regPassword" placeholder="Password (min 6 characters)" autocomplete="new-password">
+                <span class="input-eye" id="regEye" onclick="togglePass('regPassword','regEye')">👁</span>
+            </div>
+
+            <!-- Password strength bar -->
+            <div class="pass-strength-wrap" id="passStrengthWrap" style="display:none;">
+                <div class="pass-strength-bar">
+                    <div class="pass-strength-fill" id="passStrengthFill"></div>
+                </div>
+                <span class="pass-strength-label" id="passStrengthLabel">Weak</span>
+            </div>
+
+            <div class="input-wrap">
+                <span class="input-pre">📞</span>
+                <input type="tel" id="regPhone" placeholder="Phone Number (10 digits)" maxlength="10" autocomplete="tel">
+            </div>
+
+            <!-- Location Selector -->
+            <p class="role-label">📍 Select Your Location</p>
+            <div class="input-wrap">
+                <span class="input-pre">🏳️</span>
+                <select id="regState" onchange="loadCities()">
+                    <option value="">Select State</option>
+                </select>
+            </div>
+            <div class="input-wrap">
+                <span class="input-pre">🏙️</span>
+                <select id="regCity" onchange="loadVillages()" disabled>
+                    <option value="">Select City/District</option>
+                </select>
+            </div>
+            <div class="input-wrap">
+                <span class="input-pre">🏘️</span>
+                <select id="regVillage" disabled>
+                    <option value="">Select Village/Town</option>
+                </select>
+            </div>
+
+            <div class="input-wrap">
+                <span class="input-pre">🎂</span>
+                <input type="number" id="regAge" placeholder="Age (18–100)" min="18" max="100">
+            </div>
+
+            <p class="role-label">I identify as...</p>
+            <div class="gender-cards">
+                <label class="gender-card">
+                    <input type="radio" name="gender" value="Male">
+                    <div class="gc-inner">
+                        <div class="gc-emoji">👨</div>
+                        <strong>Male</strong>
+                    </div>
+                </label>
+                <label class="gender-card">
+                    <input type="radio" name="gender" value="Female">
+                    <div class="gc-inner">
+                        <div class="gc-emoji">👩</div>
+                        <strong>Female</strong>
+                    </div>
+                </label>
+                <label class="gender-card">
+                    <input type="radio" name="gender" value="Other">
+                    <div class="gc-inner">
+                        <div class="gc-emoji">🧑</div>
+                        <strong>Other</strong>
+                    </div>
+                </label>
+            </div>
+
+            <p class="role-label">I am joining as...</p>
+            <div class="role-cards">
+                <label class="role-card">
+                    <input type="radio" name="role" value="FARMER">
+                    <div class="rc-inner">
+                        <div class="rc-emoji">🧑‍🌾</div>
+                        <strong>Farmer</strong>
+                        <span>Hire workers</span>
+                    </div>
+                </label>
+                <label class="role-card">
+                    <input type="radio" name="role" value="WORKER">
+                    <div class="rc-inner">
+                        <div class="rc-emoji">👷</div>
+                        <strong>Worker</strong>
+                        <span>Find work</span>
+                    </div>
+                </label>
+            </div>
+
+            <button class="cta-btn" id="registerBtn" onclick="registerUser()">
+                <span class="btn-text">Create Account</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <p class="hint-txt">Already registered? <a onclick="showLogin()">Sign in</a></p>
+        </div>
+
+        <!-- ===== EMAIL VERIFICATION CARD ===== -->
+        <div class="auth-card" id="verifyCard" style="display:none;">
+            <div style="text-align:center;margin-bottom:24px;">
+                <div style="font-size:56px;margin-bottom:16px;">📧</div>
+                <div class="card-eyebrow" style="text-align:center;">VERIFY YOUR EMAIL</div>
+                <h2 class="card-title" style="text-align:center;">Check your inbox</h2>
+                <p class="card-sub" style="text-align:center;">
+                    We sent a verification link to<br>
+                    <strong id="verifyEmailDisplay" style="color:#1a3c2e;"></strong>
+                </p>
+            </div>
+            <div class="verify-steps">
+                <div class="vstep"><span>1</span><p>Open your email inbox</p></div>
+                <div class="vstep"><span>2</span><p>Click the verification link</p></div>
+                <div class="vstep"><span>3</span><p>Come back and sign in</p></div>
+            </div>
+            <button class="cta-btn" onclick="resendVerification()" style="margin-bottom:12px;">
+                <span class="btn-text">Resend Verification Email</span>
+                <span class="btn-arrow">📨</span>
+            </button>
+            <button class="cta-btn secondary-btn" onclick="showLogin()">
+                ← Back to Sign In
+            </button>
+        </div>
+
+        <!-- ===== FORGOT PASSWORD CARD ===== -->
+        <div class="auth-card" id="forgotCard" style="display:none;">
+            <div style="text-align:center;margin-bottom:24px;">
+                <div style="font-size:48px;margin-bottom:12px;">🔑</div>
+                <div class="card-eyebrow" style="text-align:center;">RESET PASSWORD</div>
+                <h2 class="card-title" style="text-align:center;">Forgot your password?</h2>
+                <p class="card-sub" style="text-align:center;">Enter your email and we'll send a reset link</p>
+            </div>
+            <div class="input-wrap">
+                <span class="input-pre">✉</span>
+                <input type="email" id="forgotEmail" placeholder="Enter your registered email">
+            </div>
+            <button class="cta-btn" id="forgotBtn" onclick="sendPasswordReset()">
+                <span class="btn-text">Send Reset Link</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <button class="cta-btn secondary-btn" onclick="showLogin()" style="margin-top:10px;">
+                ← Back to Sign In
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========== LOADING OVERLAY ========== -->
+<div class="loading-overlay" id="loadingOverlay" style="display:none;">
+    <div class="loading-spinner">
+        <div class="spin-ring"></div>
+        <p id="loadingMsg">Please wait...</p>
+    </div>
+</div>
+
+<!-- ========== TOAST NOTIFICATION ========== -->
+<div class="toast" id="toast"></div>
+
+<script>
+    // ---- Role card highlight ----
+    document.querySelectorAll('.role-card input[type="radio"]').forEach(r => {
+        r.addEventListener('change', () => {
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('picked'));
+            r.closest('.role-card').classList.add('picked');
+        });
+    });
+
+    // ---- Gender card highlight ----
+    document.querySelectorAll('.gender-card input[type="radio"]').forEach(r => {
+        r.addEventListener('change', () => {
+            document.querySelectorAll('.gender-card').forEach(c => c.classList.remove('picked'));
+            r.closest('.gender-card').classList.add('picked');
+        });
+    });
+
+    // ---- Tab switching ----
+    window.showLogin = function () {
+        hideAllCards();
+        document.getElementById('loginCard').style.display = 'block';
+        document.getElementById('tabLogin').classList.add('active');
+        document.getElementById('tabRegister').classList.remove('active');
+        document.getElementById('authTabs').classList.remove('right');
+    };
+    window.showRegister = function () {
+        hideAllCards();
+        document.getElementById('registerCard').style.display = 'block';
+        document.getElementById('tabRegister').classList.add('active');
+        document.getElementById('tabLogin').classList.remove('active');
+        document.getElementById('authTabs').classList.add('right');
+    };
+    window.showForgotPassword = function() {
+        hideAllCards();
+        document.getElementById('forgotCard').style.display = 'block';
+        document.getElementById('authTabs').style.display = 'none';
+    };
+    function hideAllCards() {
+        ['loginCard','registerCard','verifyCard','forgotCard'].forEach(id => {
+            document.getElementById(id).style.display = 'none';
+        });
+        document.getElementById('authTabs').style.display = 'flex';
+        
+        // Stop email verification check when leaving verify screen
+        if (window.stopEmailVerificationCheck) {
+            stopEmailVerificationCheck();
+        }
+    }
+
+    // ---- Password show/hide ----
+    window.togglePass = function(inputId, eyeId) {
+        const inp = document.getElementById(inputId);
+        const eye = document.getElementById(eyeId);
+        if (inp.type === 'password') { inp.type = 'text'; eye.textContent = '🙈'; }
+        else { inp.type = 'password'; eye.textContent = '👁'; }
+    };
+
+    // ---- Password strength ----
+    document.getElementById('regPassword').addEventListener('input', function() {
+        const v = this.value;
+        const wrap = document.getElementById('passStrengthWrap');
+        const fill = document.getElementById('passStrengthFill');
+        const lbl  = document.getElementById('passStrengthLabel');
+        if (!v) { wrap.style.display = 'none'; return; }
+        wrap.style.display = 'flex';
+        let score = 0;
+        if (v.length >= 6)  score++;
+        if (v.length >= 10) score++;
+        if (/[A-Z]/.test(v)) score++;
+        if (/[0-9]/.test(v)) score++;
+        if (/[^A-Za-z0-9]/.test(v)) score++;
+        const levels = [
+            { w:'20%',  c:'#e74a3b', t:'Very Weak' },
+            { w:'40%',  c:'#f0803a', t:'Weak'      },
+            { w:'60%',  c:'#f6c23e', t:'Fair'       },
+            { w:'80%',  c:'#52b788', t:'Strong'     },
+            { w:'100%', c:'#2d6a4f', t:'Very Strong'}
+        ];
+        const lv = levels[Math.min(score, 4)];
+        fill.style.width = lv.w;
+        fill.style.background = lv.c;
+        lbl.textContent = lv.t;
+        lbl.style.color = lv.c;
+    });
+
+    // ---- Toast ----
+    window.showToast = function(msg, type = 'info') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show ' + type;
+        setTimeout(() => t.className = 'toast', 3500);
+    };
+
+    // ---- Field validation helpers ----
+    window.markFieldError = function(inputId) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        const wrap = el.closest('.input-wrap') || el;
+        wrap.classList.remove('valid');
+        wrap.classList.add('error-field');
+        el.focus();
+        // Remove error class after user starts typing
+        el.addEventListener('input', function clearError() {
+            wrap.classList.remove('error-field');
+            el.removeEventListener('input', clearError);
+        }, { once: true });
+    };
+
+    window.markFieldValid = function(inputId) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        const wrap = el.closest('.input-wrap') || el;
+        wrap.classList.remove('error-field');
+        wrap.classList.add('valid');
+    };
+
+    // ---- Real-time email format validation ----
+    document.getElementById('loginEmail').addEventListener('blur', function() {
+        if (this.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value)) {
+            markFieldError('loginEmail');
+        } else if (this.value) {
+            markFieldValid('loginEmail');
+        }
+    });
+    document.getElementById('regEmail').addEventListener('blur', function() {
+        if (this.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value)) {
+            markFieldError('regEmail');
+        } else if (this.value) {
+            markFieldValid('regEmail');
+        }
+    });
+
+    // ---- Real-time phone format validation ----
+    document.getElementById('regPhone').addEventListener('blur', function() {
+        if (this.value && !/^\d{10}$/.test(this.value)) {
+            markFieldError('regPhone');
+        } else if (this.value) {
+            markFieldValid('regPhone');
+        }
+    });
+
+    // ---- Auto-clear valid state on change ----
+    ['loginEmail', 'loginPassword', 'regName', 'regEmail', 'regPassword', 'regPhone', 'regAge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => {
+                const wrap = el.closest('.input-wrap');
+                if (wrap) wrap.classList.remove('error-field');
+            });
+        }
+    });
+
+    // ---- Loading overlay ----
+    window.showLoading = function(msg) {
+        document.getElementById('loadingMsg').textContent = msg || 'Please wait...';
+        document.getElementById('loadingOverlay').style.display = 'flex';
+    };
+    window.hideLoading = function() {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    };
+
+    // ---- Enter key submit ----
+    document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key==='Enter') loginUser(); });
+    document.getElementById('regAge').addEventListener('keydown', e => { if(e.key==='Enter') registerUser(); });
+
+    // ---- Location Data Structure ----
+    const locationData = {
+        "Maharashtra": {
+            "Pune": ["Kharadi", "Hinjewadi", "Wakad", "Aundh", "Baner", "Pimpri", "Chinchwad"],
+            "Mumbai": ["Andheri", "Borivali", "Thane", "Kurla", "Bandra", "Dadar", "Navi Mumbai"],
+            "Nagpur": ["Sitabuldi", "Dharampeth", "Saoner", "Kamptee", "Hingna", "Katol"],
+            "Nashik": ["Panchavati", "Deolali", "Satpur", "College Road", "Adgaon"],
+            "Aurangabad": ["CIDCO", "Garkheda", "Paithan", "Kannad", "Vaijapur"]
+        },
+        "Karnataka": {
+            "Bangalore": ["Whitefield", "Electronic City", "Koramangala", "Indiranagar", "Jayanagar", "Hebbal"],
+            "Mysore": ["Chamundi Hills", "Vijayanagar", "Kuvempunagar", "Jayalakshmipuram"],
+            "Hubli": ["Vidyanagar", "Keshwapur", "Unkal", "Navanagar"],
+            "Mangalore": ["Kadri", "Bejai", "Hampankatta", "Kankanady"]
+        },
+        "Gujarat": {
+            "Ahmedabad": ["Satellite", "Vastrapur", "Maninagar", "Navrangpura", "Bopal"],
+            "Surat": ["Adajan", "Vesu", "Athwa", "Rander", "Udhna"],
+            "Vadodara": ["Alkapuri", "Manjalpur", "Gotri", "Vasna"],
+            "Rajkot": ["Raiya", "Mavdi", "University Road", "Kalawad Road"]
+        },
+        "Uttar Pradesh": {
+            "Lucknow": ["Gomti Nagar", "Hazratganj", "Alambagh", "Indira Nagar"],
+            "Kanpur": ["Civil Lines", "Kalyanpur", "Swaroop Nagar", "Kakadeo"],
+            "Agra": ["Sadar Bazaar", "Kamla Nagar", "Sikandra", "Tajganj"],
+            "Varanasi": ["Sarnath", "Assi", "Godowlia", "Lanka"]
+        },
+        "Rajasthan": {
+            "Jaipur": ["Malviya Nagar", "Vaishali Nagar", "C-Scheme", "Mansarovar"],
+            "Jodhpur": ["Ratanada", "Sardarpura", "Paota", "Chopasni"],
+            "Udaipur": ["City Palace", "Fateh Sagar", "Hiran Magri", "Surajpole"],
+            "Kota": ["Mahaveer Nagar", "Aerodrome", "Dadabari", "Gumanpura"]
+        },
+        "Tamil Nadu": {
+            "Chennai": ["T Nagar", "Anna Nagar", "Velachery", "Adyar", "Tambaram"],
+            "Coimbatore": ["RS Puram", "Gandhipuram", "Saibaba Colony", "Peelamedu"],
+            "Madurai": ["Anna Nagar", "KK Nagar", "Thirunagar", "Vilangudi"],
+            "Salem": ["Fairlands", "Suramangalam", "Ammapet", "Kondalampatti"]
+        },
+        "Telangana": {
+            "Hyderabad": ["Gachibowli", "Kondapur", "Hitech City", "Kukatpally", "Dilsukhnagar"],
+            "Warangal": ["Kazipet", "Hanamkonda", "Erragadda", "Mulugu"],
+            "Nizamabad": ["Armoor", "Bodhan", "Banswada", "Dichpally"]
+        },
+        "West Bengal": {
+            "Kolkata": ["Salt Lake", "Park Street", "Howrah", "New Town", "Ballygunge"],
+            "Durgapur": ["City Centre", "Bidhannagar", "Benachity", "Fuljhore"],
+            "Siliguri": ["Pradhan Nagar", "Matigara", "Dabgram", "Bhaktinagar"]
+        },
+        "Madhya Pradesh": {
+            "Indore": ["Vijay Nagar", "Palasia", "Rau", "Mhow", "Sanwer"],
+            "Bhopal": ["MP Nagar", "Arera Colony", "Kolar Road", "Hoshangabad Road"],
+            "Jabalpur": ["Napier Town", "Civil Lines", "Wright Town", "Gohalpur"],
+            "Gwalior": ["Lashkar", "Morar", "Thatipur", "Jayendraganj"]
+        },
+        "Punjab": {
+            "Ludhiana": ["Model Town", "Sarabha Nagar", "Civil Lines", "Dugri"],
+            "Amritsar": ["Ranjit Avenue", "Lawrence Road", "Majitha Road", "Chheharta"],
+            "Jalandhar": ["Model Town", "Urban Estate", "Rama Mandi", "Nakodar"]
+        }
+    };
+
+    // Initialize states dropdown
+    function initializeStates() {
+        const stateSelect = document.getElementById('regState');
+        if (!stateSelect) return;
+        
+        stateSelect.innerHTML = '<option value="">Select State</option>';
+        Object.keys(locationData).sort().forEach(state => {
+            const option = document.createElement('option');
+            option.value = state;
+            option.textContent = state;
+            stateSelect.appendChild(option);
+        });
+    }
+
+    // Load cities based on selected state
+    window.loadCities = function() {
+        const state = document.getElementById('regState').value;
+        const citySelect = document.getElementById('regCity');
+        const villageSelect = document.getElementById('regVillage');
+        
+        citySelect.innerHTML = '<option value="">Select City/District</option>';
+        villageSelect.innerHTML = '<option value="">Select Village/Town</option>';
+        villageSelect.disabled = true;
+        
+        if (state && locationData[state]) {
+            citySelect.disabled = false;
+            Object.keys(locationData[state]).sort().forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city;
+                citySelect.appendChild(option);
+            });
+        } else {
+            citySelect.disabled = true;
+        }
+    };
+
+    // Load villages based on selected city
+    window.loadVillages = function() {
+        const state = document.getElementById('regState').value;
+        const city = document.getElementById('regCity').value;
+        const villageSelect = document.getElementById('regVillage');
+        
+        villageSelect.innerHTML = '<option value="">Select Village/Town</option>';
+        
+        if (state && city && locationData[state] && locationData[state][city]) {
+            villageSelect.disabled = false;
+            locationData[state][city].forEach(village => {
+                const option = document.createElement('option');
+                option.value = village;
+                option.textContent = village;
+                villageSelect.appendChild(option);
+            });
+        } else {
+            villageSelect.disabled = true;
+        }
+    };
+
+    // Initialize on page load
+    initializeStates();
+</script>
+
+<!-- FIREBASE + APP LOGIC -->
+<script type="module" src="./script.js"></script>
+
+</body>
+</html>
